@@ -13,3 +13,4 @@ public class NewMath {
         return d > 0d ? Optional.of(Math.sqrt(d)) : Optional.empty();
     }
 }
+
