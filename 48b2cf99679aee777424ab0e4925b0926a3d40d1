@@ -1,0 +1,57 @@
+[
+  {
+    "mr_review": {
+      "source": "improve",
+      "target": "main",
+      "reviewer": "Vikas Jadhav",
+      "timestamp": "2026-03-15T06:56:42Z",
+      "verdict": "CHANGES_REQUESTED",
+      "scores": {
+        "security": 7,
+        "performance": 5,
+        "quality": 6,
+        "tests": 4,
+        "architecture": 6
+      },
+      "summary": "Refactor improves readability, but current stream handling introduces a file-resource lifecycle risk and suppresses IO failures, which can hide incorrect results. Also, there is no focused test coverage for this behavior.",
+      "findings": [
+        {
+          "severity": "MAJOR",
+          "file": "pluralsight/java8/src/main/java/com/flatmap/FlatMapExample.java",
+          "line": 25,
+          "category": "PERFORMANCE",
+          "message": "Files.lines(path) streams are not explicitly closed, which can leak file handles in some execution paths.",
+          "suggestion": "Use try-with-resources per file stream (or another explicit close strategy) before flattening content.",
+          "code_example": "try (Stream<String> lines = Files.lines(path)) { /* process */ }"
+        },
+        {
+          "severity": "MAJOR",
+          "file": "pluralsight/java8/src/main/java/com/flatmap/FlatMapExample.java",
+          "line": 28,
+          "category": "QUALITY",
+          "message": "IOException is swallowed and replaced with Stream.empty(), causing false-success results and hidden data issues.",
+          "suggestion": "Fail fast by rethrowing as UncheckedIOException or surfacing a clear error message.",
+          "code_example": "catch (IOException e) { throw new UncheckedIOException(e); }"
+        },
+        {
+          "severity": "MINOR",
+          "file": "pluralsight/java8/src/main/java/com/flatmap/FlatMapExample.java",
+          "line": 14,
+          "category": "TESTS",
+          "message": "No targeted tests cover this changed file-processing behavior.",
+          "suggestion": "Add tests for successful multi-file count, missing-file error path, and dedup behavior.",
+          "code_example": "Add JUnit cases asserting expected count and exception behavior."
+        },
+        {
+          "severity": "PRAISE",
+          "file": "pluralsight/java8/src/main/java/com/flatmap/FlatMapExample.java",
+          "line": 16,
+          "category": "QUALITY",
+          "message": "Refactor significantly improved readability with clearer naming and pipeline structure.",
+          "suggestion": "Keep this style for future stream transformations.",
+          "code_example": ""
+        }
+      ]
+    }
+  }
+]
